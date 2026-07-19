@@ -1,18 +1,12 @@
-# MotionDisco
+# FARO: Feasibility-Aware Robot Motion Optimization
+
+Under Construction
 
 This is the repository that contains source code for the [FARO website](https://atarilab.github.io/faro.io/).
 
-If you find MotionDisco useful for your work please cite:
+If you find FARO useful for your work please cite:
 ```
-@misc{taouil2026motiondiscomotiondiscoveryextreme,
-      title={{MotionDisco}: Motion Discovery for Extreme Humanoid Loco-Manipulation}, 
-      author={Ilyass Taouil and Michal Ciebelski and Shafeef Omar and Haizhou Zhao and Angela Dai and Aaron M. Johnson and Majid Khadiv},
-      year={2026},
-      eprint={2606.06139},
-      archivePrefix={arXiv},
-      primaryClass={cs.RO},
-      url={https://arxiv.org/abs/2606.06139}, 
-}
+
 ```
 
 # Website License
