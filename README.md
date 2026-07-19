@@ -1,6 +1,6 @@
 # MotionDisco
 
-This is the repository that contains source code for the [MotionDisco website](https://atarilab.github.io/motiondisco.io/).
+This is the repository that contains source code for the [FARO website](https://atarilab.github.io/faro.io/).
 
 If you find MotionDisco useful for your work please cite:
 ```
