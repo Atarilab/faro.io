@@ -6,10 +6,6 @@ export type HeroClip = string | { src: string; start?: number };
 interface HeroMontageProps {
   /** Ordered list of clips to cycle through. */
   clips: HeroClip[];
-  /** Still frame shown before playback and as the reduced-motion fallback. */
-  poster: string;
-  /** How long each clip stays on screen before the crossfade, in ms. */
-  interval?: number;
 }
 
 function normalize(clip: HeroClip): { src: string; start: number } {
@@ -19,13 +15,11 @@ function normalize(clip: HeroClip): { src: string; start: number } {
 }
 
 /**
- * Cinematic background for the hero: two stacked <video> layers that crossfade
- * through a curated set of clips. Each clip can begin at a custom start time and
- * loops back to that point. Only one clip decodes at a time (except the ~1.4s
- * fade), playback pauses when the hero scrolls out of view, and users with
- * prefers-reduced-motion get a single darkened still instead.
+ * Cinematic background for the hero. Each video plays once, from its configured
+ * start time through its natural end, before the next video begins. After the
+ * final video, the sequence starts again from the first one.
  */
-export function HeroMontage({ clips, poster, interval = 6500 }: HeroMontageProps) {
+export function HeroMontage({ clips }: HeroMontageProps) {
   const [reduced, setReduced] = useState(false);
   const aRef = useRef<HTMLVideoElement>(null);
   const bRef = useRef<HTMLVideoElement>(null);
@@ -45,57 +39,65 @@ export function HeroMontage({ clips, poster, interval = 6500 }: HeroMontageProps
     const b = bRef.current;
     if (!a || !b) return;
 
-    let activeIsA = true;
     let curClip = 0;
+    let activeIsA = true;
     let inView = true;
-    // start time currently loaded on each layer, so looping resumes from there
-    const starts = { a: 0, b: 0 };
+    let waitingFor: HTMLVideoElement | null = null;
 
-    // Load a clip into a layer, seek to its start once metadata is ready, then play.
-    const loadInto = (el: HTMLVideoElement, key: "a" | "b", index: number) => {
+    const loadClip = (video: HTMLVideoElement, index: number) => {
       const { src, start } = normalize(clips[index]);
-      starts[key] = start;
-      el.src = src;
-      const onMeta = () => {
-        el.removeEventListener("loadedmetadata", onMeta);
-        if (start > 0) {
-          try {
-            el.currentTime = start;
-          } catch {
-            /* seek not ready yet — ignore */
-          }
-        }
-        el.play().catch(() => {});
-      };
-      el.addEventListener("loadedmetadata", onMeta);
-      el.load();
+      video.dataset.start = String(start);
+      video.src = src;
+      video.load();
     };
 
-    // Manual loop so a clip with a start time loops back to that point (the native
-    // `loop` attribute always restarts at 0). Only the visible layer re-loops.
-    const onEndedA = () => {
-      if (!a.classList.contains("is-active")) return;
-      try {
-        a.currentTime = starts.a;
-      } catch {
-        /* noop */
+    const onMetadata = (event: Event) => {
+      const video = event.currentTarget as HTMLVideoElement;
+      const start = Number(video.dataset.start ?? 0);
+      if (start > 0) video.currentTime = start;
+      if (video.classList.contains("is-active") && inView) {
+        video.play().catch(() => {});
       }
-      a.play().catch(() => {});
     };
-    const onEndedB = () => {
-      if (!b.classList.contains("is-active")) return;
-      try {
-        b.currentTime = starts.b;
-      } catch {
-        /* noop */
+
+    const switchToNext = () => {
+      const outgoing = activeIsA ? a : b;
+      const incoming = activeIsA ? b : a;
+
+      incoming.play().then(() => {
+        incoming.classList.add("is-active");
+        outgoing.classList.remove("is-active");
+        activeIsA = !activeIsA;
+        curClip = (curClip + 1) % clips.length;
+
+        const following = (curClip + 1) % clips.length;
+        loadClip(outgoing, following);
+      }).catch(() => {});
+    };
+
+    const onEnded = () => {
+      if (clips.length === 1) {
+        loadClip(a, 0);
+        return;
       }
-      b.play().catch(() => {});
+
+      const incoming = activeIsA ? b : a;
+      if (incoming.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        switchToNext();
+      } else {
+        waitingFor = incoming;
+        incoming.addEventListener("canplay", switchToNext, { once: true });
+      }
     };
-    a.addEventListener("ended", onEndedA);
-    b.addEventListener("ended", onEndedB);
 
     a.classList.add("is-active");
-    loadInto(a, "a", 0);
+    b.classList.remove("is-active");
+    a.addEventListener("loadedmetadata", onMetadata);
+    b.addEventListener("loadedmetadata", onMetadata);
+    a.addEventListener("ended", onEnded);
+    b.addEventListener("ended", onEnded);
+    loadClip(a, 0);
+    if (clips.length > 1) loadClip(b, 1);
 
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -111,43 +113,27 @@ export function HeroMontage({ clips, poster, interval = 6500 }: HeroMontageProps
     );
     if (containerRef.current) io.observe(containerRef.current);
 
-    const timer = window.setInterval(() => {
-      if (!inView || clips.length <= 1) return;
-      const next = (curClip + 1) % clips.length;
-      const incoming = activeIsA ? b : a;
-      const outgoing = activeIsA ? a : b;
-
-      incoming.classList.add("is-active");
-      outgoing.classList.remove("is-active");
-      loadInto(incoming, activeIsA ? "b" : "a", next);
-      // free the decoder once the crossfade has completed
-      window.setTimeout(() => outgoing.pause(), 1500);
-
-      activeIsA = !activeIsA;
-      curClip = next;
-    }, interval);
-
     return () => {
-      window.clearInterval(timer);
       io.disconnect();
-      a.removeEventListener("ended", onEndedA);
-      b.removeEventListener("ended", onEndedB);
+      a.pause();
+      b.pause();
+      if (waitingFor) waitingFor.removeEventListener("canplay", switchToNext);
+      a.removeEventListener("loadedmetadata", onMetadata);
+      b.removeEventListener("loadedmetadata", onMetadata);
+      a.removeEventListener("ended", onEnded);
+      b.removeEventListener("ended", onEnded);
     };
-  }, [reduced, clips, interval]);
+  }, [reduced, clips]);
 
   return (
     <div className="hero-montage" ref={containerRef} aria-hidden>
       {reduced ? (
-        <div
-          className="hero-montage__poster"
-          style={{ backgroundImage: `url(${poster})` }}
-        />
+        <div className="hero-montage__poster" />
       ) : (
         <>
           <video
             ref={aRef}
-            className="hero-montage__layer"
-            poster={poster}
+            className="hero-montage__layer is-active"
             muted
             playsInline
             preload="auto"

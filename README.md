@@ -1,12 +1,18 @@
 # FARO: Feasibility-Aware Robot Motion Optimization
 
-Under Construction
-
 This is the repository that contains source code for the [FARO website](https://atarilab.github.io/faro.io/).
 
 If you find FARO useful for your work please cite:
 ```
-
+@misc{ciebielski2026farofeasibilityaware,
+      title={{FARO}: Feasibility-Aware Robot Motion Optimization},
+      author={Michal Ciebielski and Shafeef Omar and Aaron M. Johnson and Majid Khadiv},
+      year={2026},
+      eprint={2607.18362},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/pdf/2607.18362},
+}
 ```
 
 # Website License

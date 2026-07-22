@@ -8,7 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/motiondisco.io/', // Required for GitHub Pages when repo is not named 'username.github.io'
+  // Project Pages is served from https://atarilab.github.io/faro.io/.
+  base: '/faro.io/',
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

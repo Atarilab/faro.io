@@ -1,6 +1,5 @@
 /* ==========================================================================
-   MotionDisco — design layer
-   "Cinematic lab keynote with a holographic disco signature."
+   FARO — design layer
    Loaded after bulma + index.css; intentionally wins the cascade.
    ========================================================================== */
 
@@ -209,8 +208,7 @@ h1, h2, h3 {
   transform: translate(-50%, -50%);
   object-fit: cover;
   opacity: 0;
-  transition: opacity 1.4s ease;
-  will-change: opacity;
+  transition: none;
 }
 .hero-montage__layer.is-active { opacity: 1; }
 .hero-montage__poster {
@@ -245,8 +243,9 @@ h1, h2, h3 {
 .hero-with-video-bg .hero-body-container {
   justify-content: center;
   min-height: auto;
-  gap: clamp(1.6rem, 4vw, 2.6rem);
+  gap: clamp(0.45rem, 1.2vw, 0.85rem);
 }
+.hero-with-video-bg .hero-body-container > .columns { margin-bottom: 0; }
 .hero-with-video-bg .hero-bottom-content { margin-top: 0; }
 .hero-eyebrow {
   display: inline-flex;
@@ -268,36 +267,31 @@ h1, h2, h3 {
 
 /* Brand wordmark */
 .hero-with-video-bg .publication-title-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
   font-weight: 800;
   letter-spacing: -0.04em;
+  padding-bottom: 0.04em;
 }
-.hero-with-video-bg .title-motion { color: var(--ink); }
-.hero-with-video-bg .title-disco {
-  /* brighter, higher-luminance iridescent stops so the wordmark reads against
-     bright video frames (the global --iri starts on a darker indigo) */
-  background: linear-gradient(
-    105deg,
-    #a78bfa 0%,
-    #c084fc 28%,
-    #e879f9 52%,
-    #fb7185 76%,
-    #fbbf24 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  /* vivid stops + a tight DARK halo (not a light glow) so the wordmark stays
-     legible over bright video frames — a light glow washed out on the lab footage */
+.hero-with-video-bg .faro-logo {
+  display: block;
+  width: auto;
+  height: 0.82em;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 16px rgba(0, 0, 0, 0.4));
+}
+.hero-with-video-bg .title-faro {
+  color: white;
+  -webkit-text-fill-color: white;
   filter:
     drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7))
     drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6))
     drop-shadow(0 0 16px rgba(0, 0, 0, 0.5));
-  animation: iri-shift 9s linear infinite;
-}
-@keyframes iri-shift {
-  to { background-position: 220% 0; }
 }
 
 .hero-with-video-bg .publication-title-sub {
@@ -306,12 +300,13 @@ h1, h2, h3 {
   letter-spacing: -0.01em;
   /* keep the subtitle subordinate to the wordmark and let it wrap (the old
      template forced one non-breaking line that clipped on wide screens) */
-  font-size: clamp(1.05rem, 2.4vw, 1.9rem);
+  font-size: clamp(1.2rem, 3.2vw, 2.6rem);
   max-width: 44rem;
   margin-left: auto;
   margin-right: auto;
   text-wrap: balance;
 }
+.hero-with-video-bg .publication-title { margin-bottom: 0; }
 .hero-with-video-bg .publication-title-sub .title-line-1,
 .hero-with-video-bg .publication-title-sub .title-line-2 {
   white-space: normal;
@@ -458,6 +453,7 @@ h1, h2, h3 {
 .section-overview::before,
 .section-results::before,
 .section-simulation::before,
+.section-human-input::before,
 .section-bibtex::before {
   content: "";
   display: block;
@@ -736,7 +732,7 @@ h1, h2, h3 {
   color: var(--ink-3);
 }
 
-/* ====================================================== SIMULATION GRID */
+/* ====================================================== EVALUATION GRIDS */
 .section-lead {
   max-width: 640px;
   margin: 0.9rem auto 0;
@@ -761,6 +757,27 @@ h1, h2, h3 {
 }
 @media screen and (max-width: 600px) {
   .sim-grid { column-count: 1; }
+}
+
+.evaluation-grid {
+  max-width: 1120px;
+  margin: clamp(2.2rem, 5vw, 3.5rem) auto 0;
+  display: grid;
+  gap: clamp(0.85rem, 1.6vw, 1.25rem);
+}
+.evaluation-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.evaluation-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.evaluation-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media screen and (max-width: 980px) {
+  .evaluation-grid--three,
+  .evaluation-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 600px) {
+  .evaluation-grid,
+  .evaluation-grid--three,
+  .evaluation-grid--four,
+  .evaluation-grid--two { grid-template-columns: 1fr; }
 }
 
 /* ================================================================== FOOTER */
@@ -792,7 +809,7 @@ footer.footer a:hover { color: var(--accent) !important; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .title-disco { animation: none; }
+  .title-faro { animation: none; }
   .scroll-cue { display: none; }
 }
 

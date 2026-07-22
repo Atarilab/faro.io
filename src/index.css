@@ -70,8 +70,7 @@
     0 8px 16px rgba(0, 0, 0, 0.6);
 }
 
-/* MotionDisco title — all white */
-.hero-with-video-bg .title-motion,
-.hero-with-video-bg .title-disco {
+/* FARO title */
+.hero-with-video-bg .title-faro {
   color: white;
 }

@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 const SECTIONS = [
   { id: "abstract", label: "Abstract" },
   { id: "overview", label: "Overview" },
-  { id: "results", label: "Robot Experiments" },
-  { id: "simulation", label: "Simulation" },
+  { id: "tree-search", label: "Tree Search Evaluation" },
+  { id: "llm-sampling", label: "LLM Contact Plan Sampling" },
+  { id: "human-input", label: "Human Input" },
   { id: "bibtex", label: "Cite" },
 ];
 
@@ -45,7 +46,7 @@ export function FloatingNav() {
       aria-label="Section navigation"
     >
       <a href="#top" className="site-nav__brand">
-        MotionDisco
+        FARO
         <span className="dot" aria-hidden />
       </a>
       {SECTIONS.map((s) => (
