@@ -4,14 +4,11 @@ This is the repository that contains source code for the [FARO website](https://
 
 If you find FARO useful for your work please cite:
 ```
-@misc{ciebielski2026farofeasibilityaware,
-      title={{FARO}: Feasibility-Aware Robot Motion Optimization},
-      author={Michal Ciebielski and Shafeef Omar and Aaron M. Johnson and Majid Khadiv},
-      year={2026},
-      eprint={2607.18362},
-      archivePrefix={arXiv},
-      primaryClass={cs.RO},
-      url={https://arxiv.org/pdf/2607.18362},
+@article{ciebielski2026faro,
+  title={FARO: Feasibility-Aware Robot Motion Optimization},
+  author={Ciebielski, Michal and Omar, Shafeef and Johnson, Aaron and Khadiv, Majid},
+  journal={arXiv preprint arXiv:2607.18362},
+  year={2026}
 }
 ```
 
